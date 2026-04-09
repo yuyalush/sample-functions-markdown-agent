@@ -38,6 +38,9 @@ obj/
 # OS
 .DS_Store
 Thumbs.db
+
+# Archive (reference files, not deployed)
+_archive/
 *.log
 
 # Node.js - don't commit, install during deployment

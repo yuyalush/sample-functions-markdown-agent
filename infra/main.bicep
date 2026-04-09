@@ -107,6 +107,7 @@ var tags = { 'azd-env-name': environmentName }
 var functionAppName = !empty(apiServiceName) ? apiServiceName : '${abbrs.webSitesFunctions}api-${resourceToken}'
 var deploymentStorageContainerName = 'app-package-${take(functionAppName, 32)}-${take(toLower(uniqueString(functionAppName, resourceToken)), 7)}'
 var sessionShareName = 'code-assistant-session'
+var shiftDataContainerName = 'shift-data'
 
 // Organize resources in a resource group
 resource rg 'Microsoft.Resources/resourceGroups@2021-04-01' = {
@@ -177,7 +178,10 @@ module api './app/api.bicep' = {
       } : {},
       isGitHubModel ? {
         COPILOT_MODEL: selectedModelName
-      } : {}
+      } : {},
+      {
+        SHIFT_STORAGE_CONTAINER_NAME: shiftDataContainerName
+      }
     )
     virtualNetworkSubnetId: vnetEnabled ? serviceVirtualNetwork!.outputs.appSubnetID : ''
   }
@@ -201,7 +205,10 @@ module storage 'br/public:avm/res/storage/storage-account:0.8.3' = {
       bypass: 'AzureServices'
     }
     blobServices: {
-      containers: [{name: deploymentStorageContainerName}]
+      containers: [
+        {name: deploymentStorageContainerName}
+        {name: shiftDataContainerName}
+      ]
     }
     fileServices: {
       shares: [{ name: sessionShareName, shareQuota: 1 }]

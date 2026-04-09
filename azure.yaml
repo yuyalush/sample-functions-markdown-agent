@@ -17,6 +17,10 @@ hooks:
     posix:
       shell: sh
       run: rm -rf ./infra/tmp
+  postdeploy:
+    posix:
+      shell: sh
+      run: ./infra/hooks/postdeploy.sh
 services:
   api:
     project: ./infra/tmp

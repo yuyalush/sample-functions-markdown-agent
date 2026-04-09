@@ -1,4 +1,4 @@
-# OPTIONAL: only needed if a tool requires extra dependencies
-
-# Pydantic for tool parameter validation
+# Dependencies for shift management tools
 pydantic>=2.0.0
+azure-storage-blob>=12.0.0
+azure-identity>=1.0.0
