@@ -34,4 +34,10 @@ if [ -f "$TMP_DIR/extra-requirements.txt" ]; then
     rm "$TMP_DIR/extra-requirements.txt"
 fi
 
-echo "prerestore.sh completed successfully."
+# Install npm dependencies (Copilot CLI binary)
+if [ -f "$TMP_DIR/package.json" ]; then
+    echo "Installing npm dependencies (Copilot CLI)..."
+    (cd "$TMP_DIR" && npm install --os=linux --cpu=x64)
+fi
+
+echo "prepackage.sh completed successfully."

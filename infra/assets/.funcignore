@@ -38,5 +38,4 @@ __pycache__/
 *.log
 
 # Node.js (keep package.json for reference)
-node_modules/
 package-lock.json
