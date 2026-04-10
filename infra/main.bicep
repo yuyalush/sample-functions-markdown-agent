@@ -212,7 +212,7 @@ module storage 'br/public:avm/res/storage/storage-account:0.8.3' = {
         {name: shiftDataContainerName}
       ]
     }
-    fileServices: {
+    fileServices: empty(sessionShareName) ? {} : {
       shares: [{ name: sessionShareName, shareQuota: 1 }]
     }
     minimumTlsVersion: 'TLS1_2'  // Enforcing TLS 1.2 for better security

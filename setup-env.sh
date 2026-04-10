@@ -34,17 +34,16 @@ fi
 BASE_URL="https://${HOST}"
 echo "  ベース URL: ${BASE_URL}"
 
-# chat 関数キーを取得
-FUNCTION_KEY=$(az functionapp function keys list \
+# ホストキー（全関数に有効）を取得
+FUNCTION_KEY=$(az functionapp keys list \
   --name "${FUNC_NAME}" \
   --resource-group "${RG}" \
-  --function-name chat \
-  --query default -o tsv 2>/dev/null | tr -d '\r' || true)
+  --query functionKeys.default -o tsv 2>/dev/null | tr -d '\r' || true)
 if [ -z "$FUNCTION_KEY" ]; then
-  echo "エラー: chat 関数キーが取得できません。デプロイが完了しているか確認してください。"
+  echo "エラー: ホストキーが取得できません。デプロイが完了しているか確認してください。"
   exit 1
 fi
-echo "  chat 関数キー: 取得完了"
+echo "  ホストキー: 取得完了"
 
 # MCP 拡張システムキーを取得
 MCP_KEY=$(az functionapp keys list \

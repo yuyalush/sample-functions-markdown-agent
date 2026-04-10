@@ -270,6 +270,9 @@ class ShiftManagerParams(BaseModel):
     end_date: Optional[str] = Field(default=None, description="生成終了日（YYYY-MM-DD）")
 
 
+ShiftManagerParams.model_rebuild()
+
+
 # ---------------------------------------------------------------------------
 # 公開ツール関数
 # ---------------------------------------------------------------------------

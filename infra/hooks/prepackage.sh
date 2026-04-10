@@ -38,6 +38,10 @@ fi
 if [ -f "$TMP_DIR/package.json" ]; then
     echo "Installing npm dependencies (Copilot CLI)..."
     (cd "$TMP_DIR" && npm install --os=linux --cpu=x64)
+
+    # Ensure Copilot CLI binaries are executable
+    echo "Setting execute permission on Copilot CLI binaries..."
+    find "$TMP_DIR/node_modules/@github" -type f -name "copilot" -exec chmod +x {} \;
 fi
 
 echo "prepackage.sh completed successfully."
