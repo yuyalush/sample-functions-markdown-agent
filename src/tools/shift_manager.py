@@ -47,7 +47,10 @@ def _get_blob_client(blob_name: str):
     from azure.storage.blob import BlobServiceClient
 
     blob_uri = os.environ.get("AzureWebJobsStorage__blobServiceUri")
-    client_id = os.environ.get("AZURE_CLIENT_ID")
+    client_id = (
+        os.environ.get("AZURE_CLIENT_ID")
+        or os.environ.get("AzureWebJobsStorage__clientId")
+    )
 
     if blob_uri:
         credential = (

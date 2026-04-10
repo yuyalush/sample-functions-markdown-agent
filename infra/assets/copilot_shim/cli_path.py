@@ -2,6 +2,44 @@ import logging
 import os
 import platform
 import shutil
+import stat
+
+
+def _ensure_executable(path: str) -> str:
+    """Return a path to an executable copy of the binary.
+
+    On Azure Functions (Flex Consumption), /home/site/wwwroot is read-only, so
+    os.chmod() fails. In that case we copy the binary to /tmp (which is writable)
+    and set the execute bit there.
+    """
+    # Already executable — nothing to do
+    try:
+        if os.stat(path).st_mode & stat.S_IXUSR:
+            return path
+    except OSError:
+        pass
+
+    # Try chmod in-place first (works locally or on writable mounts)
+    try:
+        current = os.stat(path).st_mode
+        os.chmod(path, current | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        logging.info(f"Set execute permission on: {path}")
+        return path
+    except OSError:
+        pass
+
+    # wwwroot is read-only (Flex Consumption) — copy to /tmp and chmod there
+    try:
+        tmp_path = os.path.join("/tmp", "copilot-cli", os.path.basename(path))
+        os.makedirs(os.path.dirname(tmp_path), exist_ok=True)
+        shutil.copy2(path, tmp_path)
+        os.chmod(tmp_path, 0o755)
+        logging.info(f"Copied Copilot CLI to writable path: {tmp_path}")
+        return tmp_path
+    except OSError as e:
+        logging.warning(f"Could not make Copilot CLI executable: {e}")
+
+    return path
 
 
 def get_copilot_cli_path() -> str:
@@ -40,13 +78,13 @@ def get_copilot_cli_path() -> str:
         )
         if os.path.exists(binary_path):
             logging.info(f"Using bundled Copilot CLI for {system}/{machine}: {binary_path}")
-            return binary_path
+            return _ensure_executable(binary_path)
         logging.debug(f"Platform binary not found: {binary_path}")
 
     bundled_cli = os.path.join(function_app_dir, "node_modules", "@github", "copilot", "index.js")
     if os.path.exists(bundled_cli):
         logging.info(f"Using bundled Copilot CLI (Node.js): {bundled_cli}")
-        return bundled_cli
+        return _ensure_executable(bundled_cli)
 
     system_copilot = shutil.which("copilot")
     if system_copilot:

@@ -172,6 +172,7 @@ module api './app/api.bicep' = {
         ENABLE_MULTIPLATFORM_BUILD: 'true'
         PYTHON_ENABLE_INIT_INDEXING: '1'
         AzureWebJobsDisableHomepage: 'true'
+        AZURE_CLIENT_ID: apiUserAssignedIdentity.outputs.clientId
       },
       deployFoundry ? {
         AZURE_AI_FOUNDRY_ENDPOINT: foundryOpenAIEndpoint
