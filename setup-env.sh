@@ -26,7 +26,7 @@ echo "  リソースグループ: ${RG}"
 HOST=$(az functionapp show \
   --name "${FUNC_NAME}" \
   --resource-group "${RG}" \
-  --query properties.defaultHostName -o tsv 2>/dev/null || true)
+  --query properties.defaultHostName -o tsv 2>/dev/null | tr -d '\r' || true)
 if [ -z "$HOST" ]; then
   echo "エラー: Function App のホスト名が取得できません。"
   exit 1
@@ -39,7 +39,7 @@ FUNCTION_KEY=$(az functionapp function keys list \
   --name "${FUNC_NAME}" \
   --resource-group "${RG}" \
   --function-name chat \
-  --query default -o tsv 2>/dev/null || true)
+  --query default -o tsv 2>/dev/null | tr -d '\r' || true)
 if [ -z "$FUNCTION_KEY" ]; then
   echo "エラー: chat 関数キーが取得できません。デプロイが完了しているか確認してください。"
   exit 1
@@ -50,7 +50,7 @@ echo "  chat 関数キー: 取得完了"
 MCP_KEY=$(az functionapp keys list \
   --name "${FUNC_NAME}" \
   --resource-group "${RG}" \
-  --query systemKeys.mcp_extension -o tsv 2>/dev/null || true)
+  --query systemKeys.mcp_extension -o tsv 2>/dev/null | tr -d '\r' || true)
 if [ -n "$MCP_KEY" ]; then
   echo "  MCP 拡張キー: 取得完了"
 else

@@ -3,6 +3,10 @@
 name: functions-markdown-agent
 version: 0.1.0
 hooks:
+  preprovision:
+    posix:
+      shell: sh
+      run: ./infra/hooks/preprovision.sh
   prepackage:
     windows:
       shell: pwsh

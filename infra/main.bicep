@@ -106,7 +106,9 @@ var resourceToken = toLower(uniqueString(subscription().id, environmentName, loc
 var tags = { 'azd-env-name': environmentName }
 var functionAppName = !empty(apiServiceName) ? apiServiceName : '${abbrs.webSitesFunctions}api-${resourceToken}'
 var deploymentStorageContainerName = 'app-package-${take(functionAppName, 32)}-${take(toLower(uniqueString(functionAppName, resourceToken)), 7)}'
-var sessionShareName = 'code-assistant-session'
+// Disabled: Azure Files mount requires shared key auth, which is not available
+// when allowSharedKeyAccess is false on the storage account.
+var sessionShareName = ''
 var shiftDataContainerName = 'shift-data'
 
 // Organize resources in a resource group
@@ -224,9 +226,9 @@ module storage 'br/public:avm/res/storage/storage-account:0.8.3' = {
 // Define the configuration object locally to pass to the modules
 var storageEndpointConfig = {
   enableBlob: true  // Required for AzureWebJobsStorage, .zip deployment, Event Hubs trigger and Timer trigger checkpointing
-  enableQueue: false  // Required for Durable Functions and MCP trigger
-  enableTable: false  // Required for Durable Functions and OpenAI triggers and bindings
-  enableFiles: true    // Required for session state file share mount
+  enableQueue: true  // Required for Durable Functions, MCP trigger, and Functions host internal operations
+  enableTable: true  // Required for Durable Functions, OpenAI triggers/bindings, and Functions host internal operations
+  enableFiles: false   // Disabled: file share mount requires shared key auth (not available)
   allowUserIdentityPrincipal: true   // Allow interactive user identity to access for testing and debugging
 }
 

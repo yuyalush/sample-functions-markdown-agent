@@ -22,7 +22,7 @@ fi
 
 # ホスト名を取得
 HOST=$(az functionapp show --name "$FUNC_NAME" --resource-group "$RG" \
-  --query defaultHostName -o tsv 2>/dev/null || true)
+  --query properties.defaultHostName -o tsv 2>/dev/null | tr -d '\r' || true)
 if [ -z "$HOST" ]; then
   echo "警告: Function App のホスト名が取得できませんでした。スキップします。"
   exit 0
